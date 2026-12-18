@@ -18,8 +18,12 @@ Use these instructions for a candidate who wants to tailor this kit. The candida
 
 ## Verify before handoff
 
-Run `python resume.py check` to validate the JSON structure and references using the Python standard library. Resolve validation errors in the private data. Install the rendering dependency once with `python -m pip install -r requirements.txt` before a demo or build. Run `python resume.py build` for all versions or `python resume.py build --version <id>` with the actual ID for one version.
+Use the same plain-text JSON for Word, LaTeX, HTML and TXT. Keep LaTeX commands and manual escaping out of the content. Change the private data and regenerate to keep all formats aligned.
 
-If you cannot install dependencies, use `python resume.py build --no-docx`. Only report files from this run. This option leaves any previous Word documents unchanged.
+Run `python resume.py check` and fix validation errors in the private data. Install `python-docx` with `python -m pip install -r requirements.txt` for Word output. Run `python resume.py build` for all versions or `python resume.py build --version <id>` with the actual ID for one version.
 
-Compare each generated TXT with the evidence and check for leftover examples, unsupported keywords, private notes and missing contact details. Inspect the DOCX or HTML print preview when available. If a page overflows, shorten the least relevant bullets first. Report the generated filenames, the selection rationale for each role and any open questions. Keep `outputs/review.md` and `outputs/catalog.md` private. The candidate can print the HTML to PDF after reviewing the layout.
+Both `demo` and `build` generate editable DOCX and standalone UTF-8 LaTeX together by default. Use `--format docx` or `--format latex` if the candidate requests one format. If Word dependencies are unavailable, use `--format latex` and explain that Word was skipped. This needs only Python and still produces HTML, TXT and both reports. The older `--no-docx` alias cannot be combined with `--format`.
+
+For a requested PDF, add `--pdf` to a `both` or `latex` build if `xelatex` is on PATH. Otherwise explain how to print the HTML locally. Never upload a candidate's source to an online compiler.
+
+Compare each TXT with the evidence. Check for leftover examples, unsupported keywords, private notes and missing contact details. Inspect available Word and PDF previews for missing glyphs, line wraps and page breaks. HTML is a separate layout. If a page overflows, shorten the least relevant bullets first. Report only files created in this run, the rationale for each role, any unverified layouts and open questions. Keep `outputs/review.md` and `outputs/catalog.md` private.

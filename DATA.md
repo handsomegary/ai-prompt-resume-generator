@@ -2,6 +2,8 @@
 
 Read [the examples](examples/) for exact JSON shapes. Run `python resume.py init` once and fill the files under `private/`. You can run `init` again to create missing files. Existing files stay intact.
 
+Write each version once in plain text. Word, LaTeX, HTML and TXT share the same selections, wording and order. Enter characters such as `&`, `%` and `_` directly. The renderer handles LaTeX escaping. Keep formatting commands out of the JSON.
+
 All keys shown in the examples are required, including keys with empty values. Use UTF-8, plain strings on one line, no duplicate keys and no leading or trailing spaces. Use `[]` for an empty list, `{}` for no variants and `""` for optional text. Each list item containing text needs a nonempty string.
 
 IDs are unique within each collection. Use 1–63 lowercase ASCII letters, digits or hyphens, starting with a letter or digit. Avoid Windows device names such as `con` and `nul`. Project variants have their own IDs within a project. Keep IDs stable when adding roles.
@@ -65,4 +67,20 @@ python resume.py build
 
 Validation checks all four files, even for a single version. Array positions in errors start at zero. For example, `versions.json[0].projects[1].variant` points to the second project in the first version. Fix the data and rerun the check. Close any output files open in an editor before rebuilding.
 
-Use `--version ID` to update just one resume. Both private Markdown reports always reflect the full current data. The builder replaces files it generates and leaves all other files alone. In particular, `--no-docx` leaves older Word files untouched. Check timestamps before sending.
+Use `--version ID` to update just one resume. Both private Markdown reports always reflect the full current data. The builder replaces files it generates and leaves all other files alone. For example, a LaTeX-only rebuild leaves existing Word files untouched. Check timestamps before sending.
+
+## Output formats
+
+Both `build` and `demo` default to `--format both`. Install `python-docx` with `python -m pip install -r requirements.txt` for any build that includes Word.
+
+| Command | Editable output per selected version |
+| --- | --- |
+| `python resume.py build` | DOCX and standalone UTF-8 TEX |
+| `python resume.py build --format docx` | DOCX |
+| `python resume.py build --format latex` | TEX, using only the Python standard library |
+
+Every format includes HTML, TXT and two private reports. The legacy `--no-docx` option means `--format latex` and cannot be combined with `--format`.
+
+Writing a `.tex` file does not invoke TeX. To compile locally, install XeLaTeX, make sure `xelatex` is on PATH and add `--pdf` to a `both` or `latex` build. For example, `python resume.py demo --version eda --format latex --pdf` creates `outputs/demo/eda.pdf` alongside the LaTeX source. Without a TeX installation, print the HTML to PDF. Check the final file for missing characters and page breaks. Protect the source and PDF like any personal resume.
+
+The template uses TeX Gyre Heros, `fontspec`, `geometry`, `xcolor`, `enumitem` and `needspace`. Chinese text also needs `xeCJK` and a suitable font. The template tries Noto Sans CJK TC, Microsoft JhengHei, PingFang TC and Fandol Hei. If compilation fails, rerun without `--pdf` to generate the editable files and inspect the source locally. Failed compilation leaves the previous outputs in place.

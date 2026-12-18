@@ -1,6 +1,6 @@
 """Exercise the public CLI and all formats without touching a real candidate's files."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
@@ -28,7 +28,9 @@ class BuildTests(unittest.TestCase):
         self.data["profile"]["name"] = "Example <script> & Co."
         validate(self.data)
         paths = resume.build(self.data, self.output)
-        self.assertEqual(len(paths), 8)
+        expected = {f"{role}.{ext}" for role in ("analog", "eda")
+                    for ext in ("docx", "tex", "html", "txt")}
+        self.assertEqual({p.name for p in paths}, expected | {"review.md", "catalog.md"})
         for path in paths:
             if path.suffix == ".md":
                 continue
@@ -48,6 +50,33 @@ class BuildTests(unittest.TestCase):
             self.assertEqual("Scripted an OCEAN sweep" in text, path.stem == "eda")
         self.assertIn("INTERNAL ELIGIBILITY", (self.output / "review.md").read_text(encoding="utf-8"))
         self.assertIn("INTERNAL NOTE", (self.output / "catalog.md").read_text(encoding="utf-8"))
+
+    def test_format_selection(self):
+        formats_by_choice = {"default": {"docx", "tex"}, "both": {"docx", "tex"},
+                             "docx": {"docx"}, "latex": {"tex"}}
+        for fmt, formats in formats_by_choice.items():
+            args = [] if fmt == "default" else ["--format", fmt]
+            for command in ("demo", "build"):
+                with self.subTest(command=command, fmt=fmt):
+                    root = self.root / fmt / command
+                    with (
+                        patch.object(resume, "ROOT", root),
+                        patch.object(resume, "load_data", return_value=self.data),
+                        redirect_stdout(StringIO()),
+                    ):
+                        resume.main([command, "--version", "analog", *args])
+                    output = root / "outputs" / ("demo" if command == "demo" else "")
+                    names = {f"analog.{ext}" for ext in formats | {"html", "txt"}}
+                    self.assertEqual({p.name for p in output.iterdir()},
+                                     names | {"review.md", "catalog.md"})
+
+    def test_no_docx_and_format_are_mutually_exclusive(self):
+        for command in ("demo", "build"):
+            with self.subTest(command=command), patch.object(resume, "ROOT", self.root):
+                with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exc:
+                    resume.main([command, "--no-docx", "--format", "docx"])
+                self.assertEqual(exc.exception.code, 2)
+                self.assertFalse(self.output.exists())
 
     def test_unknown_version_writes_nothing(self):
         with self.assertRaisesRegex(DataError, "Unknown version"):
@@ -87,4 +116,4 @@ class BuildTests(unittest.TestCase):
         for word in ("Projects", "Skills", "Jordan", "Education", "ADC", "SPICE"):
             self.assertNotIn(word, text)
         self.assertEqual({p.name for p in self.output.iterdir()},
-                         {"assistant.txt", "assistant.html", "catalog.md", "review.md"})
+                         {"assistant.txt", "assistant.html", "assistant.tex", "catalog.md", "review.md"})

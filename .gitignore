@@ -5,6 +5,13 @@
 !/private/sources/.gitkeep
 /outputs/
 *.docx
+*.tex
+*.aux
+*.out
+*.xdv
+*.synctex.gz
+*.fdb_latexmk
+*.fls
 *.doc
 *.pdf
 *.rtf

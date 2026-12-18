@@ -3,6 +3,8 @@
 import argparse
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
@@ -59,8 +61,38 @@ def portfolio(data):
     return "\n".join(lines)
 
 
-def build(data, destination: Path, version_id=None, *, docx=True):
-    from renderers import render_docx, render_html, render_text
+def compile_pdf(source: Path) -> None:
+    """Compile a freshly rendered, self-contained source in an empty directory."""
+    engine = shutil.which("xelatex")
+    if not engine:
+        raise DataError("XeLaTeX is missing. Install it or rerun without --pdf to generate the source.")
+    with TemporaryDirectory(dir=source.parent) as temp:
+        work = Path(temp)
+        shutil.copyfile(source, work / "resume.tex")
+        try:
+            result = subprocess.run(
+                [engine, "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "resume.tex"],
+                cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90,
+            )
+        except subprocess.TimeoutExpired:
+            raise DataError(f"XeLaTeX timed out for {source.name}. Check your TeX installation.") from None
+        pdf = work / "resume.pdf"
+        output = result.stdout.decode("utf-8", errors="replace")
+        if result.returncode or not pdf.is_file():
+            detail = next((s for s in output.splitlines() if s.startswith("!")), "Check your TeX packages.")
+            raise DataError(f"XeLaTeX failed for {source.name}. {detail} Rerun without --pdf for source.")
+        if "Missing character:" in output:
+            raise DataError(f"Missing glyphs in {source.name}. Rerun without --pdf and choose a suitable font.")
+        if "Overfull \\hbox" in output or "Overfull \\vbox" in output:
+            print(f"Warning - check for overflow in {source.stem}.pdf", file=sys.stderr)
+        pdf.replace(source.with_suffix(".pdf"))
+
+
+def build(data, destination: Path, version_id=None, *, docx=True, latex=True, pdf=False):
+    from renderers import render_docx, render_html, render_latex, render_text
+
+    if pdf and not latex:
+        raise DataError("--pdf requires the LaTeX output. Choose --format both or --format latex.")
 
     versions = [v for v in data["versions"] if version_id is None or v["id"] == version_id]
     if not versions:
@@ -77,6 +109,11 @@ def build(data, destination: Path, version_id=None, *, docx=True):
             base.with_suffix(".html").write_text(render_html(resume), encoding="utf-8")
             if docx:
                 render_docx(resume, base.with_suffix(".docx"))
+            if latex:
+                source = base.with_suffix(".tex")
+                source.write_text(render_latex(resume), encoding="utf-8")
+                if pdf:
+                    compile_pdf(source)
         (staging / "review.md").write_text(review(data), encoding="utf-8")
         (staging / "catalog.md").write_text(portfolio(data), encoding="utf-8")
         paths = []
@@ -96,7 +133,12 @@ def main(argv=None):
                             ("build", "Render personal versions into outputs/")):
         command = sub.add_parser(name, help=help_text)
         command.add_argument("--version", metavar="ID", help="Render only this resume version")
-        command.add_argument("--no-docx", action="store_true", help="Build without third-party packages")
+        formats = command.add_mutually_exclusive_group()
+        formats.add_argument("--format", choices=("both", "docx", "latex"), default="both",
+                             help="Editable formats to write alongside HTML and TXT (default: both)")
+        formats.add_argument("--no-docx", action="store_const", dest="format", const="latex",
+                             help="Alias for --format latex. No third-party Python packages required")
+        command.add_argument("--pdf", action="store_true", help="Also compile .tex with local XeLaTeX")
     args = parser.parse_args(argv)
     private = ROOT / "private"
     if args.command == "init":
@@ -104,6 +146,8 @@ def main(argv=None):
         print("Created in private/ - " + ", ".join(created) if created else "No JSON files changed.")
         print("Use examples/ for structure. Fill private/ with your own data, then run python resume.py check.")
         return
+    if getattr(args, "pdf", False) and args.format == "docx":
+        parser.error("--pdf needs --format both or --format latex")
     demo = args.command == "demo"
     data = load_data(ROOT / "examples" if demo else private)
     if args.command == "check":
@@ -112,7 +156,8 @@ def main(argv=None):
     output = ROOT / "outputs"
     if demo:
         output /= "demo"
-    for path in build(data, output, args.version, docx=not args.no_docx):
+    for path in build(data, output, args.version, docx=args.format != "latex",
+                      latex=args.format != "docx", pdf=args.pdf):
         print(path.relative_to(ROOT).as_posix())
     print("Review the layout before sharing. Keep review.md and catalog.md private.")
 

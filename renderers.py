@@ -1,6 +1,6 @@
-"""Render a normalized resume as DOCX, self-contained HTML, or plain text.
+"""Render a normalized resume as DOCX, LaTeX, self-contained HTML, or plain text.
 
-All three outputs preserve input order and omit empty optional sections.  The
+All outputs preserve input order and omit empty optional sections. The
 DOCX and print stylesheet target a compact, single-column US Letter resume;
 they never truncate content or force long resumes onto one page.  No network,
 local profile, environment variable, or system-user information is consulted.
@@ -15,7 +15,7 @@ from os import PathLike
 import re
 from typing import Any, BinaryIO, TypedDict
 
-__all__ = ["render_docx", "render_html", "render_text"]
+__all__ = ["render_docx", "render_latex", "render_html", "render_text"]
 
 
 class _Entry(TypedDict):
@@ -138,6 +138,108 @@ def render_text(resume: Mapping[str, Any]) -> str:
                 lines.append(entry["subtitle"])
             lines.extend("- " + bullet for bullet in entry["bullets"])
     return "\n".join(lines) + "\n"
+
+
+_LATEX_ESCAPES = str.maketrans({
+    "\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "#": r"\#",
+    "$": r"\$", "%": r"\%", "&": r"\&", "_": r"\_",
+    "^": r"\textasciicircum{}", "~": r"\textasciitilde{}",
+    "≤": r"\ensuremath{\leq}", "≥": r"\ensuremath{\geq}", "≈": r"\ensuremath{\approx}",
+    "→": r"\ensuremath{\rightarrow}", "−": r"\ensuremath{-}",
+    "Ω": r"\ensuremath{\Omega}", "μ": r"\ensuremath{\mu}",
+})
+
+
+def _tex(text: str) -> str:
+    """Treat source fields as literal text, including TeX commands and special characters."""
+    # Translate once so that the backslashes produced by escaping stay intact.
+    def word(token: str) -> str:
+        if len(token) <= 32:
+            return token.translate(_LATEX_ESCAPES)
+        # Permit long links and identifiers to wrap without inserting visible characters.
+        return "".join(char.translate(_LATEX_ESCAPES) + (r"\allowbreak{}" if char in "/._-@?=&" else "")
+                       for char in token)
+    return " ".join(word(token) for token in text.split(" "))
+
+
+_TEX_HEADER = r"""% !TeX program = xelatex
+% Edit this file directly or regenerate it from your private JSON files.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,top=0.55in,bottom=0.55in,left=0.62in,right=0.62in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{needspace}
+\setmainfont{TeX Gyre Heros}[Ligatures=NoCommon,RawFeature={-tlig}]
+\definecolor{ink}{HTML}{153B5B}
+\definecolor{muted}{HTML}{33485A}
+\definecolor{ruleblue}{HTML}{AAC1D0}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=12pt,label=\textbullet,itemsep=2.5pt,parsep=0pt,topsep=2pt,partopsep=0pt}
+\newcommand{\ResumeSection}[1]{%
+  \par\Needspace{56pt}\addvspace{10pt}%
+  {\color{ink}\fontsize{11}{13}\selectfont\bfseries\MakeUppercase{#1}\par}%
+  \nobreak\vspace{2pt}{\color{ruleblue}\hrule height 0.5pt}\nobreak\vspace{5pt}}
+\newcommand{\ResumeEntry}[2]{%
+  \par\Needspace{39pt}%
+  {\fontsize{11}{13}\selectfont\bfseries #1}\hfill
+  {\fontsize{10}{12}\selectfont #2}\par\nobreak}
+\newcommand{\ResumeDetail}[1]{%
+  {\color{muted}\fontsize{10}{12}\selectfont #1\par}\nobreak}
+"""
+
+
+_TEX_CJK = r"""\usepackage{xeCJK}
+% Select an installed CJK font if the document needs additional glyphs.
+\IfFontExistsTF{Noto Sans CJK TC}{\setCJKmainfont{Noto Sans CJK TC}}{%
+  \IfFontExistsTF{Microsoft JhengHei}{\setCJKmainfont{Microsoft JhengHei}}{%
+    \IfFontExistsTF{PingFang TC}{\setCJKmainfont{PingFang TC}}{%
+      \setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]}}}
+"""
+
+
+def render_latex(resume: Mapping[str, Any]) -> str:
+    """Create one UTF-8 XeLaTeX document with no project-specific file dependencies."""
+    data = _prepare(resume)
+    lines = [
+        r"\begin{document}",
+        r"\raggedright\fontsize{10.5}{13.5}\selectfont",
+        r"{\color{ink}\fontsize{22}{25}\selectfont\bfseries " + _tex(data["name"]) + r"\par}",
+        r"\vspace{4pt}{\color{ink}\hrule height 0.9pt}\vspace{5pt}",
+    ]
+    if data["contact"]:
+        contact = r" \textbar{} ".join(_tex(t) for t in data["contact"])
+        lines.append(r"{\fontsize{10}{12}\selectfont " + contact + r"\par}")
+    if data["headline"]:
+        lines.append(r"\vspace{5pt}{\fontsize{11}{13}\selectfont\bfseries "
+                     + _tex(data["headline"]) + r"\par}")
+    if data["summary"]:
+        lines.append(r"\vspace{4pt}{" + _tex(data["summary"]) + r"}\par")
+    for key, title in _SECTIONS:
+        if not data[key]:
+            continue
+        lines.extend(["", r"\ResumeSection{" + title + "}"])
+        if key == "skills":
+            for skill in data["skills"]:
+                label = r"\textbf{" + _tex(skill["label"]) + ":} " if skill["label"] else ""
+                lines.append(label + "{" + _tex(", ".join(skill["items"])) + r"}\par\vspace{2pt}")
+            continue
+        for index, item in enumerate(data[key]):
+            if index:
+                lines.append(r"\addvspace{7pt}")
+            lines.append(r"\ResumeEntry{" + _tex(item["title"]) + "}{" + _tex(item["date"]) + "}")
+            if item["subtitle"]:
+                lines.append(r"\ResumeDetail{" + _tex(item["subtitle"]) + "}")
+            if item["bullets"]:
+                lines.append(r"\begin{itemize}")
+                lines.extend(r"  \item {" + _tex(bullet) + "}" for bullet in item["bullets"])
+                lines.append(r"\end{itemize}")
+    lines.append(r"\end{document}")
+    body = "\n".join(lines) + "\n"
+    cjk = _TEX_CJK if re.search(r"[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]", body) else ""
+    return _TEX_HEADER + cjk + "\n" + body
 
 
 _CSS = """
