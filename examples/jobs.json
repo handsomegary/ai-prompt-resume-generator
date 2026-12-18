@@ -1,0 +1,43 @@
+[
+  {
+    "id": "example-analog",
+    "company": "Example Signal Circuits",
+    "title": "Analog IC Design Intern",
+    "url": "",
+    "checked": "",
+    "required": [
+      "Currently pursuing a degree in electrical engineering",
+      "Design and simulate analog building blocks in SPICE",
+      "Explain circuit tradeoffs using frequency and time domain results"
+    ],
+    "preferred": [
+      "Experience with data converters or high-speed receivers",
+      "Bench characterization of prototype circuits"
+    ],
+    "constraints": ["Fictional posting for a full-time summer internship."],
+    "authorization": "Unspecified in this fictional posting. Confirm eligibility with the employer.",
+    "project_matches": ["sar-adc", "tia", "ctle"],
+    "gaps": ["The project evidence covers simulation only. Bench characterization is unverified."],
+    "recommendation": "Lead with the ADC and amplifier. Use the equalizer to show how channel loss affects eye opening."
+  },
+  {
+    "id": "example-eda",
+    "company": "Example Design Tools",
+    "title": "Circuit Simulation Automation Intern",
+    "url": "",
+    "checked": "",
+    "required": [
+      "Write Python scripts to process simulation results",
+      "Automate repeatable circuit checks and diagnose failed runs"
+    ],
+    "preferred": [
+      "Experience with SKILL or OCEAN",
+      "Experience maintaining a continuous integration service"
+    ],
+    "constraints": ["Fictional posting for students returning to school after the internship."],
+    "authorization": "Unspecified in this fictional posting. Confirm eligibility with the employer.",
+    "project_matches": ["regression", "dco", "tia"],
+    "gaps": ["No evidence of maintaining a continuous integration service."],
+    "recommendation": "Lead with the regression runner. Use the oscillator and amplifier to demonstrate SKILL and OCEAN scripting."
+  }
+]

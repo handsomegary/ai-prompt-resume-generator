@@ -1,0 +1,26 @@
+[
+  {
+    "id": "analog",
+    "job": "example-analog",
+    "headline": "Analog IC Design Intern",
+    "summary": "Electrical engineering graduate student with experience simulating data converters and receiver front ends in SPICE.",
+    "projects": [
+      {"id": "sar-adc", "variant": ""},
+      {"id": "tia", "variant": ""},
+      {"id": "ctle", "variant": ""}
+    ],
+    "skill_order": ["Circuit design", "Simulation", "Automation"]
+  },
+  {
+    "id": "eda",
+    "job": "example-eda",
+    "headline": "Circuit Simulation Automation Intern",
+    "summary": "Electrical engineering graduate student using Python, SKILL and OCEAN to automate circuit simulations and investigate regressions.",
+    "projects": [
+      {"id": "regression", "variant": ""},
+      {"id": "dco", "variant": ""},
+      {"id": "tia", "variant": "automation"}
+    ],
+    "skill_order": ["Automation", "Simulation", "Circuit design"]
+  }
+]

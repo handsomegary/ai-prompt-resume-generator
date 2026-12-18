@@ -1,0 +1,87 @@
+[
+  {
+    "id": "sar-adc",
+    "title": "12-bit SAR ADC",
+    "subtitle": "Data conversion",
+    "date": "Fall 2031",
+    "bullets": [
+      "Designed a differential capacitor array and simulated bit decisions in a 12-bit SAR ADC.",
+      "Used a coherent sine input and an FFT to compare simulated SNDR at two input frequencies."
+    ],
+    "tags": ["SAR ADC", "SPICE", "FFT", "SNDR"],
+    "evidence": [
+      "Illustrative simulation only. The schematic testbench compares two input tones at a fixed sample rate.",
+      "The 12-bit value describes the architecture. Effective resolution and silicon performance remain unverified."
+    ],
+    "variants": {}
+  },
+  {
+    "id": "tia",
+    "title": "Optical Receiver Front End",
+    "subtitle": "Transimpedance amplifier",
+    "date": "Spring 2031",
+    "bullets": [
+      "Designed a shunt-feedback transimpedance amplifier for a capacitive photodiode model.",
+      "Swept feedback resistance in AC simulation to quantify the tradeoff between gain and bandwidth."
+    ],
+    "tags": ["TIA", "AC analysis", "OCEAN", "Python", "Regression testing"],
+    "evidence": [
+      "Illustrative simulation only. An OCEAN sweep varies feedback resistance with photodiode capacitance held fixed.",
+      "An illustrative Python check compares simulated gain and bandwidth against a saved reference run."
+    ],
+    "variants": {
+      "automation": [
+        "Scripted an OCEAN sweep to extract gain and bandwidth from simulated amplifier responses.",
+        "Wrote a Python check that flags changes in both metrics against a saved reference run."
+      ]
+    }
+  },
+  {
+    "id": "ctle",
+    "title": "Receiver Equalizer",
+    "subtitle": "High-speed links",
+    "date": "Spring 2031",
+    "bullets": [
+      "Tuned a continuous-time linear equalizer to compensate for loss in a simulated receiver channel.",
+      "Compared eye openings across boost settings using the same input pattern and channel model."
+    ],
+    "tags": ["CTLE", "SPICE", "Transient analysis", "Eye diagrams"],
+    "evidence": [
+      "Illustrative simulation only. Eye diagrams use one modeled channel and a fixed stimulus pattern.",
+      "The comparison supports a relative ranking of boost settings. No bit error rate was measured."
+    ],
+    "variants": {}
+  },
+  {
+    "id": "dco",
+    "title": "Digitally Controlled Oscillator",
+    "subtitle": "Clock generation",
+    "date": "Fall 2030",
+    "bullets": [
+      "Used SKILL to generate test schematics for oscillator tuning codes from a shared template.",
+      "Parsed simulated periods in Python to flag nonmonotonic frequency steps across adjacent codes."
+    ],
+    "tags": ["DCO", "SKILL", "Python", "Transient analysis"],
+    "evidence": [
+      "Illustrative simulation only. Generated schematics vary the tuning code at nominal operating conditions.",
+      "An illustrative Python report compares adjacent frequencies after startup settles."
+    ],
+    "variants": {}
+  },
+  {
+    "id": "regression",
+    "title": "SPICE Regression Runner",
+    "subtitle": "Design automation",
+    "date": "Fall 2031",
+    "bullets": [
+      "Built a Python runner to launch SPICE corner sweeps and collect metrics in a single report.",
+      "Added tests for missing outputs and tolerance violations to distinguish failed runs from drift."
+    ],
+    "tags": ["Python", "SPICE", "Corner sweeps", "Regression testing"],
+    "evidence": [
+      "Illustrative simulation only. A sample run matrix spans supply and temperature settings.",
+      "Synthetic test cases cover a missing result, an out-of-tolerance metric and a passing reference."
+    ],
+    "variants": {}
+  }
+]

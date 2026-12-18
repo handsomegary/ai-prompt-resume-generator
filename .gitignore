@@ -1,0 +1,28 @@
+# Your data and everything produced by the generator stay on this machine.
+/private/*
+!/private/sources/
+/private/sources/*
+!/private/sources/.gitkeep
+/outputs/
+*.docx
+*.doc
+*.pdf
+*.rtf
+*.odt
+*.zip
+*.log
+*.bak
+*.tmp
+
+# Python and editors
+.venv/
+venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

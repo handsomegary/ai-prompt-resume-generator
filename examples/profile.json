@@ -1,0 +1,38 @@
+{
+  "name": "Jordan Example",
+  "contact": ["jordan@example.org", "Example City"],
+  "summary": "Electrical engineering graduate student designing analog circuits and writing tools to check simulation results.",
+  "skills": [
+    {
+      "label": "Circuit design",
+      "items": ["SAR ADCs", "Transimpedance amplifiers", "Equalizers", "Oscillators"]
+    },
+    {
+      "label": "Simulation",
+      "items": ["SPICE", "AC analysis", "Transient analysis", "FFT", "Corner sweeps"]
+    },
+    {
+      "label": "Automation",
+      "items": ["Python", "SKILL", "OCEAN", "Git"]
+    }
+  ],
+  "education": [
+    {
+      "title": "Example Valley Institute",
+      "subtitle": "M.S. in Electrical Engineering",
+      "date": "Expected May 2032",
+      "bullets": ["Coursework in analog IC design, data converters and digital signal processing."]
+    }
+  ],
+  "experience": [
+    {
+      "title": "Graduate Lab Assistant",
+      "subtitle": "Example Valley Circuits Lab",
+      "date": "Sep 2030 - May 2031",
+      "bullets": [
+        "Helped students trace unexpected SPICE results to bias conditions and stimulus settings.",
+        "Wrote a lab guide on reproducing simulation runs and comparing results across revisions."
+      ]
+    }
+  ]
+}
