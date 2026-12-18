@@ -1,4 +1,6 @@
-# Resume Workbench
+# AI Prompt Resume Generator
+
+Open this folder in your AI assistant and paste a [starter prompt](PROMPTS.md#english). The assistant matches your experience to each job. Python generates editable Word (.docx), HTML and plain text resumes. Print the HTML to save a PDF.
 
 把一份舊履歷、一批專題和多份職缺說明，整理成每個職缺各一份的英文履歷。AI 負責讀資料與選材，Python 負責檢查欄位、套用版本和排版。同一個專題可以有幾種寫法，每個數字都能回到原始證據核對。
 
